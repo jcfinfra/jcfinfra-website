@@ -159,7 +159,7 @@
           "Esta práctica conectó la administración Linux con el análisis y la clasificación inicial de evidencias: separar observaciones de hipótesis, conservar el contexto de los registros y distinguir las fechas del escenario de las fechas de análisis. La búsqueda de cadenas en un PCAP orienta la investigación, pero por sí sola no reconstruye una sesión de red ni demuestra el éxito de un ataque."
         ],
         "code": "printf '%s\\n' 'GET /demo 200' 'POST /demo 403' 'GET /demo 200' |\n  awk '{print $3}' | sort | uniq -c",
-        "codeLabel": "Demostración posterior propuesta · datos sintéticos. Este comando cuenta códigos de estado en tres registros ficticios. No se ejecutó en la VM ni se presenta como evidencia histórica; no se adjunta una salida de ejecución."
+        "codeLabel": "Demostración complementaria con datos sintéticos. Este comando cuenta códigos de estado en tres registros ficticios. No se ejecutó en la VM ni se presenta como evidencia histórica; no se adjunta una salida de ejecución."
       },
       {
         "id": "lessons",
@@ -332,7 +332,7 @@
           "This practice connected Linux administration with evidence analysis and initial triage: separating observations from hypotheses, preserving the context of records and distinguishing scenario dates from analysis dates. Searching for strings in a PCAP helps guide an investigation, but does not by itself reconstruct a network session or prove that an attack succeeded."
         ],
         "code": "printf '%s\\n' 'GET /demo 200' 'POST /demo 403' 'GET /demo 200' |\n  awk '{print $3}' | sort | uniq -c",
-        "codeLabel": "Proposed later demonstration · synthetic data. This command counts status codes in three fictional records. It was not run on the VM and is not historical evidence; no execution output is attached."
+        "codeLabel": "Supplementary demonstration with synthetic data. This command counts status codes in three fictional records. It was not run on the VM and is not historical evidence; no execution output is attached."
       },
       {
         "id": "lessons",
