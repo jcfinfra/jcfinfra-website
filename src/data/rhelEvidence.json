@@ -1,0 +1,82 @@
+[
+  {
+    "id": "E01",
+    "file": "e01-iso-sha256.png",
+    "width": 800,
+    "height": 157,
+    "es": "SHA-256 calculado para la ISO; ruta personal recortada. La comparación con el proveedor no aparece en esta imagen.",
+    "en": "ISO SHA-256 calculation; personal path cropped. The vendor comparison is not shown."
+  },
+  {
+    "id": "E02",
+    "file": "e02-vm-configuration.png",
+    "width": 825,
+    "height": 580,
+    "es": "Configuración propuesta al crear VM 102: 4 vCPU, 8192 MiB y 200 GiB. No es una consulta del estado posterior.",
+    "en": "VM 102 creation settings: 4 vCPU, 8192 MiB and 200 GiB. This is not a later state query."
+  },
+  {
+    "id": "E03",
+    "file": "e03-installation-complete.png",
+    "width": 1112,
+    "height": 696,
+    "es": "Anaconda informa que la instalación de RHEL 9.9 está completa.",
+    "en": "Anaconda reports that RHEL 9.9 installation is complete."
+  },
+  {
+    "id": "E04",
+    "file": "e04-gnome.png",
+    "width": 1232,
+    "height": 799,
+    "es": "Escritorio GNOME de RHEL tras iniciar sesión.",
+    "en": "RHEL GNOME desktop after login."
+  },
+  {
+    "id": "E05",
+    "file": "e05-registration-repositories.png",
+    "width": 1079,
+    "height": 193,
+    "es": "Identidad registrada y repositorios BaseOS/AppStream. UUID e identificadores de organización ocultos.",
+    "en": "Registered identity and BaseOS/AppStream repositories. UUID and organization identifiers redacted."
+  },
+  {
+    "id": "E06",
+    "file": "e06-guest-network.png",
+    "width": 661,
+    "height": 593,
+    "es": "Proxmox consulta las interfaces del invitado; direcciones IP y MAC ocultas.",
+    "en": "Proxmox queries guest interfaces; IP and MAC addresses redacted."
+  },
+  {
+    "id": "E07",
+    "file": "e07-selinux.png",
+    "width": 377,
+    "height": 63,
+    "es": "getenforce devuelve Enforcing.",
+    "en": "getenforce returns Enforcing."
+  },
+  {
+    "id": "E08",
+    "file": "e08-firewalld.png",
+    "width": 609,
+    "height": 239,
+    "es": "Zona public activa en enp6s18: cockpit, dhcpv6-client y ssh permitidos.",
+    "en": "Active public zone on enp6s18: cockpit, dhcpv6-client and ssh allowed."
+  },
+  {
+    "id": "E09",
+    "file": "e09-backup-task.png",
+    "width": 882,
+    "height": 553,
+    "es": "La tarea de backup de VM 102 finaliza con TASK OK y protección activada. No es una restauración.",
+    "en": "VM 102 backup finishes with TASK OK and protection enabled. This is not a restore."
+  },
+  {
+    "id": "E10",
+    "file": "e10-protected-backup.png",
+    "width": 1035,
+    "height": 530,
+    "es": "Backup vma.zst de 4.24 GB listado y protegido; restauración no probada.",
+    "en": "Listed and protected 4.24 GB vma.zst backup; restore not tested."
+  }
+]

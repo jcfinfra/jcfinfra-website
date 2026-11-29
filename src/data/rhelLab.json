@@ -1,0 +1,348 @@
+{
+  "es": {
+    "title": "RHEL 9.9: despliegue y administración sobre Proxmox VE",
+    "summary": "Un laboratorio personal de virtualización, administración Linux y diagnóstico de red: VM 102, controles básicos de seguridad y respaldo protegido, sin restauración probada.",
+    "notice": "Pruebas documentadas hasta el 28/11/2026. Laboratorio personal con diez capturas seleccionadas y extractos CLI históricos recuperados. Las fechas y resultados describen las pruebas documentadas, no el estado actual de los servicios.",
+    "sections": [
+      {
+        "id": "overview",
+        "title": "Resumen",
+        "paragraphs": [
+          "Implementé Red Hat Enterprise Linux 9.9 en la VM 102 de mi homelab Proxmox para practicar el ciclo operativo de un servidor Linux: instalación, registro, actualización, acceso remoto, almacenamiento, usuarios, servicios, seguridad y respaldo.",
+          "El objetivo fue relacionar la configuración con comprobaciones concretas. El caso pertenece a mi aprendizaje personal vinculado a RHEL y RH024; no representa una implementación de producción ni acredita una certificación o la finalización de un curso."
+        ]
+      },
+      {
+        "id": "architecture",
+        "title": "Arquitectura",
+        "paragraphs": [
+          "Utilicé el HP ProBook para alojar Proxmox VE y la VM RHEL. La tarjeta virtual VirtIO se conecta a vmbr0 y obtiene una dirección privada por DHCP en la LAN. La administración remota utiliza SSH; QEMU Guest Agent permite que el hipervisor consulte información del invitado.",
+          "El backup reside en el mismo SSD que la VM. Esta arquitectura comparte un dominio de fallo y no demuestra aislamiento completo del laboratorio."
+        ]
+      },
+      {
+        "id": "environment",
+        "title": "Entorno",
+        "rows": [
+          [
+            "Host físico",
+            "HP ProBook 4540s · Intel Core i7-3612QM · aproximadamente 12 GB RAM · SSD Kingston A400"
+          ],
+          [
+            "Hipervisor",
+            "Proxmox VE 9.2 (pve-manager 9.2.25) · pve01"
+          ],
+          [
+            "Invitado",
+            "VM 102 · rhel9-lab · RHEL 9.9 con GNOME"
+          ],
+          [
+            "Recursos virtuales",
+            "4 vCPU · 8 GiB RAM · disco de 200 GiB"
+          ],
+          [
+            "Arranque y red",
+            "UEFI · VirtIO · vmbr0 · IPv4 privada /24 por DHCP; reserva no confirmada"
+          ],
+          [
+            "Kernel tras reinicio",
+            "5.14.0-741.22.1.el9_9.x86_64"
+          ]
+        ],
+        "paragraphs": [
+          "Las direcciones privadas concretas se omiten en esta copia pública. Los recursos indicados describen este ejercicio, no una recomendación de dimensionamiento empresarial. No registré un costo total: permanecen los costos de hardware, electricidad y almacenamiento."
+        ]
+      },
+      {
+        "id": "implementation",
+        "title": "Implementación",
+        "paragraphs": [
+          "Verifiqué el SHA-256 de la ISO oficial de RHEL 9.9 e instalé el sistema mediante Anaconda, con arranque UEFI y LVM. La captura E01 conserva el hash calculado; registré la comparación con el proveedor en mis notas, pero no aparece en esa imagen. E02 registra la configuración elegida y E03 confirma que Anaconda terminó la instalación. Después corregí el orden de arranque.",
+          "Registré el sistema con Red Hat Developer Subscription mediante Activation Key después de que fallara la autenticación directa con credenciales. BaseOS y AppStream quedaron funcionales. El resultado no identifica por sí solo la causa del fallo inicial de autenticación. No se incluyen claves, identificadores de organización ni credenciales.",
+          "Actualicé 114 paquetes e instalé 4, según mis notas del laboratorio. Después del reinicio comprobé el kernel 5.14.0-741.22.1.el9_9.x86_64 y verifiqué que no quedaban actualizaciones pendientes en esa comprobación. El extracto CLI conservado muestra el kernel; el conteo de paquetes y la ausencia de actualizaciones pendientes constan en mis notas, pero no quedan demostrados por ese extracto.",
+          "Verifiqué que QEMU Guest Agent estaba activo y habilitado, y consulté las interfaces y la IP del invitado desde Proxmox. Esta integración no constituye una prueba de recuperación ni de consistencia de aplicaciones durante el backup."
+        ]
+      },
+      {
+        "id": "administration",
+        "title": "Administración Linux",
+        "paragraphs": [
+          "Revisé la distribución del disco /dev/sda de 200 GiB, con particiones EFI y /boot, y el PV /dev/sda3. El VG rhel de 198.41 GiB contiene root de 70 GiB, home de 120.6 GiB y swap de 7.81 GiB. VFree=0 indica que no quedan extensiones libres en el grupo de volúmenes; no significa que los sistemas de archivos XFS estén llenos.",
+          "Utilicé jcfadmin como cuenta administrativa con sudo y labuser para las prácticas. La salida id confirmó UID/GID 1001 para labuser. En permisos-lab.txt, chmod g-r cambió los permisos observados de 640 a 600. Otro archivo de prueba mostró labuser como propietario y jcfadmin como grupo. La consulta de umask devolvió 0022.",
+          "Comprobé que sshd estaba habilitado y activo, escuchando en TCP/22. Validé el acceso SSH remoto y consulté eventos de autenticación con journalctl. Un servicio activo, un puerto en escucha y un inicio de sesión remoto son comprobaciones distintas."
+        ]
+      },
+      {
+        "id": "security",
+        "title": "Seguridad básica",
+        "paragraphs": [
+          "Verifiqué SELinux en Enforcing y firewalld activo, con la zona public asociada a enp6s18 y los servicios cockpit, dhcpv6-client y ssh permitidos.",
+          "Permitir cockpit en el firewall no demuestra que Cockpit esté ejecutándose o que sea accesible desde Internet. No confirmé la equivalencia entre reglas runtime y permanentes. Tampoco realicé una auditoría integral de hardening, prueba de intrusión o validación de aislamiento.",
+          "Como mejora futura, revisaría la necesidad de cada servicio permitido, el alcance de acceso administrativo y la autenticación SSH. Estas medidas no se presentan como implementadas."
+        ]
+      },
+      {
+        "id": "validation",
+        "title": "Validación",
+        "rows": [
+          [
+            "Gateway LAN",
+            "4/4 respuestas ICMP · 0 % pérdida · RTT promedio 0.988 ms; salida histórica revisada."
+          ],
+          [
+            "Resolución de nombre",
+            "redhat.com se resolvió a una dirección IPv4 en la prueba; no es una auditoría del servicio DNS."
+          ],
+          [
+            "ICMP externo",
+            "0/4 respuestas · 100 % pérdida. No se identificó el punto ni la causa de un posible filtrado."
+          ],
+          [
+            "HTTPS externo",
+            "HTTP/2 301 desde https://www.redhat.com hacia https://www.redhat.com/en; salida histórica revisada."
+          ],
+          [
+            "SSH y Guest Agent",
+            "Acceso SSH y eventos de autenticación documentados en CLI; la captura E06 muestra interfaces consultadas desde Proxmox."
+          ],
+          [
+            "SELinux y firewalld",
+            "Capturas E07 y E08: Enforcing y zona public activa. No equivale a hardening integral."
+          ]
+        ],
+        "paragraphs": [
+          "Probé el acceso HTTPS a www.redhat.com y recibí HTTP/2 301. Una respuesta 301 es una redirección HTTP válida recibida mediante HTTPS. Demuestra conectividad hacia ese servicio durante la prueba; no prueba disponibilidad de todos los destinos ni que se haya seguido la redirección. Se omiten las cabeceras de cookies y los identificadores de la respuesta original."
+        ],
+        "codeLabel": "Extracto literal de la respuesta histórica, reducido para excluir cookies e identificadores.",
+        "code": "HTTP/2 301\nlocation: https://www.redhat.com/en"
+      },
+      {
+        "id": "troubleshooting",
+        "title": "Diagnóstico y resolución de problemas",
+        "rows": [
+          [
+            "Arranque tras instalar desde ISO",
+            "Corregí el orden de arranque de la VM. No atribuyo una causa adicional sin el registro original."
+          ],
+          [
+            "Registro de RHEL",
+            "Tras fallar el acceso directo con credenciales, registré RHEL mediante Activation Key. No determiné la causa del primer fallo."
+          ],
+          [
+            "Capacidad LVM y XFS",
+            "Distinguí el espacio asignado a volúmenes del espacio disponible dentro de sus sistemas de archivos. VFree=0 no implica df al 100 %."
+          ],
+          [
+            "DNF y PackageKit",
+            "Medí el consumo de /var/cache: 1.1G en total, con 593M de DNF y 475M de PackageKit. La medición identifica consumo de espacio; no demuestra corrupción de caché ni una limpieza posterior."
+          ],
+          [
+            "Ping externo sin respuesta",
+            "Comprobé la resolución de nombre y el ping al gateway. Después probé HTTPS y recibí 301. El ICMP externo no respondió; no confirmé la ubicación ni la causa de un posible filtrado."
+          ]
+        ]
+      },
+      {
+        "id": "backup",
+        "title": "Respaldo y límites de recuperación",
+        "paragraphs": [
+          "El 19/11/2026 generé un respaldo vma.zst de VM 102. E09 muestra TASK OK, finalización a las 02:58:52 y protección activada. E10 conserva el listado con fecha de inicio 02:56:29 y tamaño 4.24 GB. Las horas se presentan tal como aparecen en la interfaz. El log muestra “archive file size: 3.95GB”; se conserva su etiqueta original, sin reescribirla como GiB.",
+          "El backup protegido reduce el riesgo de borrado ordinario desde Proxmox, pero no equivale a una copia inmutable ni independiente. Permanece en el mismo SSD físico que la VM.",
+          "No he probado la restauración. No afirmo recuperación exitosa, integridad de aplicaciones, RPO, RTO ni que el respaldo del 19/11 contenga cambios realizados después de esa fecha. La recuperación de Debian en LAB-004 no valida este backup de RHEL."
+        ]
+      },
+      {
+        "id": "security-analysis",
+        "title": "Aplicación práctica: análisis de seguridad desde RHEL",
+        "paragraphs": [
+          "Utilicé rhel9-lab como estación de análisis de artefactos de un ejercicio de seguridad. Apliqué grep, awk, sort y uniq para filtrar registros web, contar ocurrencias y comparar rutas, códigos HTTP y agentes de usuario. También utilicé strings para buscar cadenas y contexto en archivos PCAP.",
+          "Esta práctica conectó la administración Linux con el análisis y la clasificación inicial de evidencias: separar observaciones de hipótesis, conservar el contexto de los registros y distinguir las fechas del escenario de las fechas de análisis. La búsqueda de cadenas en un PCAP orienta la investigación, pero por sí sola no reconstruye una sesión de red ni demuestra el éxito de un ataque."
+        ],
+        "code": "printf '%s\\n' 'GET /demo 200' 'POST /demo 403' 'GET /demo 200' |\n  awk '{print $3}' | sort | uniq -c",
+        "codeLabel": "Demostración complementaria con datos sintéticos. Este comando cuenta códigos de estado en tres registros ficticios. No se ejecutó en la VM ni se presenta como evidencia histórica; no se adjunta una salida de ejecución."
+      },
+      {
+        "id": "lessons",
+        "title": "Aprendizajes y próximos pasos",
+        "paragraphs": [
+          "Aprendí a separar configuración y resultado: un servicio habilitado no demuestra acceso remoto; un ping fallido no demuestra una caída de HTTPS; un backup creado no demuestra recuperación.",
+          "Mi siguiente validación sería restaurar una copia en una VM separada, evitando conflictos de IP y de identidad, y comprobar arranque, acceso y datos. También conviene disponer de una copia fuera del SSD del host y confirmar una reserva DHCP si se necesita una dirección estable. Son acciones propuestas, no ejecutadas.",
+          "El laboratorio consolida prácticas de virtualización, administración Linux y diagnóstico por capas. Su valor está en la trazabilidad de los resultados y en declarar los límites de cada comprobación."
+        ]
+      }
+    ]
+  },
+  "en": {
+    "title": "Red Hat Enterprise Linux 9.9 Deployment & Administration on Proxmox VE",
+    "summary": "A personal virtualization, Linux administration and network troubleshooting lab: VM 102, basic security controls and a protected backup, without a restore test.",
+    "notice": "Tests documented through 28 November 2026. Personal lab with ten selected screenshots and recovered historical CLI excerpts. Dates and results describe documented tests, not current service health.",
+    "sections": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "paragraphs": [
+          "I deployed Red Hat Enterprise Linux 9.9 as VM 102 in my Proxmox homelab to practice the Linux server lifecycle: installation, registration, updates, remote access, storage, users, services, security and backup.",
+          "The objective was to connect configuration choices with concrete checks. This is a personal learning exercise related to RHEL and RH024, not a production deployment or evidence of certification or course completion."
+        ]
+      },
+      {
+        "id": "architecture",
+        "title": "Architecture",
+        "paragraphs": [
+          "I used the HP ProBook to host Proxmox VE and the RHEL VM. Its VirtIO network interface connects to vmbr0 and receives a private address through DHCP on the LAN. Remote administration uses SSH; QEMU Guest Agent lets the hypervisor query guest information.",
+          "The backup resides on the same SSD as the VM. This architecture shares a failure domain and does not demonstrate complete lab network isolation."
+        ]
+      },
+      {
+        "id": "environment",
+        "title": "Environment",
+        "rows": [
+          [
+            "Physical host",
+            "HP ProBook 4540s · Intel Core i7-3612QM · approximately 12 GB RAM · Kingston A400 SSD"
+          ],
+          [
+            "Hypervisor",
+            "Proxmox VE 9.2 (pve-manager 9.2.25) · pve01"
+          ],
+          [
+            "Guest",
+            "VM 102 · rhel9-lab · RHEL 9.9 with GNOME"
+          ],
+          [
+            "Virtual resources",
+            "4 vCPU · 8 GiB RAM · 200 GiB disk"
+          ],
+          [
+            "Boot and network",
+            "UEFI · VirtIO · vmbr0 · private IPv4 /24 via DHCP; reservation not confirmed"
+          ],
+          [
+            "Kernel after reboot",
+            "5.14.0-741.22.1.el9_9.x86_64"
+          ]
+        ],
+        "paragraphs": [
+          "Specific private addresses are omitted from this public copy. These resources describe this exercise, not an enterprise sizing recommendation. I did not record the total cost: hardware, electricity and storage remain cost factors."
+        ]
+      },
+      {
+        "id": "implementation",
+        "title": "Implementation",
+        "paragraphs": [
+          "I verified the official RHEL 9.9 ISO SHA-256 and installed the system with Anaconda, UEFI and LVM. E01 preserves the calculated hash; I recorded the vendor comparison in my notes, but that comparison is not shown in the image. E02 records the chosen configuration and E03 confirms that Anaconda completed installation. I then corrected the boot order.",
+          "I registered the system with Red Hat Developer Subscription using an Activation Key after direct credential authentication failed. BaseOS and AppStream became functional. This outcome does not establish the cause of the original authentication failure. Activation keys, organization identifiers and credentials are excluded.",
+          "I upgraded 114 packages and installed 4, as recorded in my lab notes. After rebooting, I checked kernel 5.14.0-741.22.1.el9_9.x86_64 and verified that no updates remained pending at that check. The preserved CLI excerpt shows the kernel; the package count and absence of pending updates are recorded in my notes but are not demonstrated by that excerpt.",
+          "I verified that QEMU Guest Agent was active and enabled, and queried the guest interfaces and IP address from Proxmox. This integration is not a recovery test or proof of application consistency during backup."
+        ]
+      },
+      {
+        "id": "administration",
+        "title": "Administration",
+        "paragraphs": [
+          "I inspected the 200 GiB /dev/sda disk, which contains EFI and /boot partitions and the /dev/sda3 PV. The 198.41 GiB rhel VG contains a 70 GiB root LV, a 120.6 GiB home LV and a 7.81 GiB swap LV. VFree=0 means no unallocated extents remain in the volume group; it does not mean the XFS file systems are full.",
+          "I used jcfadmin as the administrative account with sudo and labuser for exercises. The id output confirmed UID/GID 1001 for labuser. On permisos-lab.txt, chmod g-r changed the observed permissions from 640 to 600. Another test file showed labuser as owner and jcfadmin as group. The umask query returned 0022.",
+          "I checked that sshd was enabled and active, listening on TCP/22. I validated remote SSH access and reviewed authentication events with journalctl. An active service, a listening port and a successful remote login are separate checks."
+        ]
+      },
+      {
+        "id": "security",
+        "title": "Security",
+        "paragraphs": [
+          "I verified that SELinux was in Enforcing mode and firewalld was active, with the public zone assigned to enp6s18 and the cockpit, dhcpv6-client and ssh services allowed.",
+          "Allowing cockpit through the firewall does not prove that Cockpit is running or reachable from the Internet. I did not confirm equivalence between runtime and permanent rules or perform a comprehensive hardening audit, penetration test or isolation validation.",
+          "Future improvements would include reviewing each allowed service, the scope of administrative access and SSH authentication. These measures are not presented as implemented."
+        ]
+      },
+      {
+        "id": "validation",
+        "title": "Validation",
+        "rows": [
+          [
+            "LAN gateway",
+            "4/4 ICMP replies · 0% loss · average RTT 0.988 ms; historical output reviewed."
+          ],
+          [
+            "Name resolution",
+            "redhat.com resolved to an IPv4 address in the test; this is not a DNS service audit."
+          ],
+          [
+            "External ICMP",
+            "0/4 replies · 100% loss. The location and cause of any filtering were not identified."
+          ],
+          [
+            "External HTTPS",
+            "HTTP/2 301 from https://www.redhat.com to https://www.redhat.com/en; historical output reviewed."
+          ],
+          [
+            "SSH and Guest Agent",
+            "SSH access and authentication events documented in CLI; screenshot E06 shows interfaces queried from Proxmox."
+          ],
+          [
+            "SELinux and firewalld",
+            "Screenshots E07 and E08: Enforcing and active public zone. Not comprehensive hardening."
+          ]
+        ],
+        "paragraphs": [
+          "I tested HTTPS access to www.redhat.com and received HTTP/2 301. A 301 response is a valid HTTP redirect received over HTTPS. It demonstrates connectivity to that service during the test; it does not prove availability of every destination or that the redirect was followed. Cookie headers and response identifiers are omitted from the original output."
+        ],
+        "codeLabel": "Literal excerpt of the historical response, reduced to exclude cookies and identifiers.",
+        "code": "HTTP/2 301\nlocation: https://www.redhat.com/en"
+      },
+      {
+        "id": "troubleshooting",
+        "title": "Troubleshooting",
+        "rows": [
+          [
+            "Boot after ISO installation",
+            "I corrected the VM boot order. I do not attribute an additional cause without the original record."
+          ],
+          [
+            "RHEL registration",
+            "After direct credential authentication failed, I registered RHEL using an Activation Key. I did not establish the cause of the first failure."
+          ],
+          [
+            "LVM and XFS capacity",
+            "I distinguished allocated logical volume capacity from free space inside file systems. VFree=0 does not mean df shows 100% usage."
+          ],
+          [
+            "DNF and PackageKit",
+            "I measured /var/cache usage: 1.1G total, including 593M for DNF and 475M for PackageKit. The measurement identifies space usage, not cache corruption or subsequent cleanup."
+          ],
+          [
+            "External ping unanswered",
+            "I checked name resolution and gateway ping, then tested HTTPS and received 301. External ICMP went unanswered; I did not confirm the location or cause of any filtering."
+          ]
+        ]
+      },
+      {
+        "id": "backup",
+        "title": "Backup",
+        "paragraphs": [
+          "On 19 November 2026, I created a vma.zst backup of VM 102. E09 shows TASK OK, completion at 02:58:52 and protection enabled. E10 preserves the listing with start time 02:56:29 and size 4.24 GB. Times are reported as displayed. The log shows “archive file size: 3.95GB”; its original label is retained rather than rewritten as GiB.",
+          "Backup protection reduces the risk of ordinary deletion through Proxmox, but does not make the copy immutable or independent. It remains on the same physical SSD as the VM.",
+          "I have not tested a restore. I do not claim successful recovery, application integrity, RPO, RTO or inclusion of changes made after 19 November. The Debian recovery in LAB-004 does not validate this RHEL backup."
+        ]
+      },
+      {
+        "id": "security-analysis",
+        "title": "Practical application: security analysis from RHEL",
+        "paragraphs": [
+          "I used rhel9-lab as a workstation to analyze artifacts from a security exercise. I applied grep, awk, sort and uniq to filter web logs, count occurrences and compare paths, HTTP status codes and user agents. I also used strings to search for strings and context in PCAP files.",
+          "This practice connected Linux administration with evidence analysis and initial triage: separating observations from hypotheses, preserving the context of records and distinguishing scenario dates from analysis dates. Searching for strings in a PCAP helps guide an investigation, but does not by itself reconstruct a network session or prove that an attack succeeded."
+        ],
+        "code": "printf '%s\\n' 'GET /demo 200' 'POST /demo 403' 'GET /demo 200' |\n  awk '{print $3}' | sort | uniq -c",
+        "codeLabel": "Supplementary demonstration with synthetic data. This command counts status codes in three fictional records. It was not run on the VM and is not historical evidence; no execution output is attached."
+      },
+      {
+        "id": "lessons",
+        "title": "Lessons Learned",
+        "paragraphs": [
+          "I learned to distinguish configuration from outcome: an enabled service does not prove remote access; a failed ping does not prove an HTTPS outage; a completed backup does not prove recoverability.",
+          "My next validation would be a restore into a separate VM, avoiding IP and identity conflicts, followed by boot, access and data checks. A copy outside the host SSD and a confirmed DHCP reservation would also be useful where a stable address is required. These are proposed actions, not completed work.",
+          "This lab consolidates virtualization, Linux administration and layered troubleshooting practices. Its value comes from traceable results and explicit limits for each check."
+        ]
+      }
+    ]
+  }
+}
