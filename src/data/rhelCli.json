@@ -1,0 +1,37 @@
+[
+  {
+    "id": "T01",
+    "section": "administration",
+    "es": "LVM y XFS: salida histórica de lsblk",
+    "en": "LVM and XFS: historical lsblk output",
+    "text": "[jcfadmin@rhel9-lab ~]$ lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS\nNAME            SIZE TYPE FSTYPE      MOUNTPOINTS\nsda             200G disk\n├─sda1          600M part vfat        /boot/efi\n├─sda2            1G part xfs         /boot\n└─sda3        198.4G part LVM2_member\n  ├─rhel-root    70G lvm  xfs         /\n  ├─rhel-swap   7.8G lvm  swap        [SWAP]\n  └─rhel-home 120.6G lvm  xfs         /home\nsr0            15.1G rom  iso9660\n[jcfadmin@rhel9-lab ~]$"
+  },
+  {
+    "id": "T02",
+    "section": "administration",
+    "es": "Permisos: chmod elimina la lectura del grupo",
+    "en": "Permissions: chmod removes group read access",
+    "text": "[jcfadmin@rhel9-lab ~]$ chmod g-r ~/permisos-lab.txt\n[jcfadmin@rhel9-lab ~]$ ls -l ~/permisos-lab.txt\n-rw-------. 1 jcfadmin jcfadmin 0 Nov 21 17:58 /home/jcfadmin/permisos-lab.txt\n[jcfadmin@rhel9-lab ~]$"
+  },
+  {
+    "id": "T03",
+    "section": "administration",
+    "es": "SSHD: eventos de escucha y autenticación",
+    "en": "SSHD: listening and authentication events",
+    "text": "jcfadmin@rhel9-lab ~]$ sudo journalctl -u sshd -n 15 --no-pager\nNov 27 18:42:17 rhel9-lab systemd[1]: Starting OpenSSH server daemon...\nNov 27 18:42:17 rhel9-lab sshd[1014]: Server listening on 0.0.0.0 port 22.\nNov 27 18:42:17 rhel9-lab systemd[1]: Started OpenSSH server daemon.\nNov 27 18:42:17 rhel9-lab sshd[1014]: Server listening on :: port 22.\nNov 27 18:45:13 rhel9-lab sshd-session[2562]: Accepted password for jcfadmin from [IP privada / private IP] port 56899 ssh2\nNov 27 18:45:14 rhel9-lab sshd-session[2562]: pam_unix(sshd:session): session opened for user jcfadmin(uid=1000) by jcfadmin(uid=0)\n[jcfadmin@rhel9-lab ~]$"
+  },
+  {
+    "id": "T04",
+    "section": "implementation",
+    "es": "Kernel comprobado y servicio SSH activo",
+    "en": "Checked kernel and active SSH service",
+    "text": "[jcfadmin@rhel9-lab ~]$ uname -r\n5.14.0-741.22.1.el9_9.x86_64\n[jcfadmin@rhel9-lab ~]$ systemctl is-active sshd\nactive\n[jcfadmin@rhel9-lab ~]$ hostnamectl --static\nrhel9-lab\n[jcfadmin@rhel9-lab ~]$"
+  },
+  {
+    "id": "T05",
+    "section": "troubleshooting",
+    "es": "Espacio ocupado por cachés: medición, no limpieza demostrada",
+    "en": "Cache space usage: measurement, not proof of cleanup",
+    "text": "[jcfadmin@rhel9-lab ~]$ sudo du -h --max-depth=1 /var/cache | sort -hr\n1.1G    /var/cache\n593M    /var/cache/dnf\n475M    /var/cache/PackageKit\n17M     /var/cache/fwupd\n4.6M    /var/cache/swcatalog\n1.6M    /var/cache/man\n172K    /var/cache/ibus\n56K     /var/cache/ldconfig\n12K     /var/cache/cups\n0       /var/cache/realmd\n0       /var/cache/private\n0       /var/cache/libX11\n0       /var/cache/krb5rcache\n0       /var/cache/insights-client\n0       /var/cache/insights\n0       /var/cache/foomatic\n0       /var/cache/cloud-what\n0       /var/cache/bpf\n0       /var/cache/app-info\n[jcfadmin@rhel9-lab ~]$"
+  }
+]

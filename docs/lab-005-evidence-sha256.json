@@ -1,0 +1,12 @@
+{
+  "labs/005/e01-iso-sha256.png": "d4805af5c1e29c4c4579332534824eb8314216c05b5cee08bc0cc6d30b989a0b",
+  "labs/005/e02-vm-configuration.png": "28598e066216dd3f999baa8cd5aa62acfcfe4c0a1131ee5f8fbcd4dad5fbe844",
+  "labs/005/e03-installation-complete.png": "9fbd548b2f35359e4fbdc10eb937e9d8435dd16ac2fb438bf4eec1c79e1a6aaf",
+  "labs/005/e04-gnome.png": "d5dc324516c87ba6adcb9e716b8a60b92b746c0e9110b604342ce095e8395778",
+  "labs/005/e05-registration-repositories.png": "96b85863386a79e5dd38269432cdf9936052c7595df2fe3fa7494045562bd132",
+  "labs/005/e06-guest-network.png": "7960a8f8c49467942b97c8209b90a20d6f48cc35803941d33ae2cb0e17ab0f7c",
+  "labs/005/e07-selinux.png": "c4ef0307c4b649de428b89cc9632ed5102083b8633a62108cb0a5822a96ffcd6",
+  "labs/005/e08-firewalld.png": "ce3757bd316b0250bbe9507ca4be12f505eb1cb62868cd43747eef7e0fd6bcb9",
+  "labs/005/e09-backup-task.png": "c3931562d9ea190b41937d7c6e911617b8071edde3636c1a012f2442572ba42a",
+  "labs/005/e10-protected-backup.png": "5a0769eadef68bbaa64332df854575c5f44c8e715cee5303bf509e20e7b6d5a2"
+}

@@ -1,0 +1,53 @@
+---
+import LabLayout from '../layouts/LabLayout.astro';
+import content from '../data/rhelLab.json';
+import evidence from '../data/rhelEvidence.json';
+import cli from '../data/rhelCli.json';
+interface Props { lang: 'en' | 'es' }
+interface Section { id: string; title: string; paragraphs?: string[]; rows?: string[][]; code?: string; codeLabel?: string }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const copy = content[lang];
+const sections: Section[] = copy.sections;
+const references = [
+ ['Red Hat Enterprise Linux 9 documentation', 'https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/'],
+ ['RHEL 9: Configuring basic system settings', 'https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_basic_system_settings/index'],
+ ['RHEL 9: Managing storage devices', 'https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_storage_devices/index'],
+ ['RHEL 9: Using SELinux', 'https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_selinux/index'],
+ ['RHEL 9: Configuring firewalls and packet filters', 'https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_firewalls_and_packet_filters/index'],
+ ['Proxmox VE: Backup and Restore', 'https://github.com/proxmox/pve-docs/blob/master/vzdump.adoc'],
+];
+---
+<LabLayout lang={lang} slug="005-rhel9-administration" title={`LAB-005 · ${copy.title}`} description={copy.summary}>
+ <div class="hero"><div class="wrap">
+  <p class="eyebrow">LINUX / LAB-005</p><h1>{copy.title}</h1><p class="lead">{copy.summary}</p>
+  <span class="badge">RHEL 9.9</span> <span class="badge">Proxmox VE · VM 102</span>
+ </div></div>
+ <div class="wrap content">
+  <p class="notice">{copy.notice}</p>
+  <nav class="toc" aria-label={es ? 'Contenido del laboratorio' : 'Lab contents'}>
+   {sections.map(section => <a href={`#${section.id}`}>{section.title}</a>)}
+   <a href="#evidence">{es ? 'Evidencias' : 'Evidence'}</a><a href="#references">{es ? 'Referencias' : 'References'}</a>
+  </nav>
+  {sections.map(section => <section id={section.id}>
+   <h2>{section.title}</h2>
+   {section.id === "architecture" && <figure class="architecture"><a href={`/labs/005/architecture-${lang}.svg`} target="_blank" rel="noopener noreferrer"><img src={`/labs/005/architecture-${lang}.svg`} width="1440" height="1120" alt={es ? "Arquitectura LAB-005: ThinkPad, LAN, Proxmox, VM RHEL 102 y backup en el mismo SSD." : "LAB-005 architecture: ThinkPad, LAN, Proxmox, RHEL VM 102 and backup on the same SSD."} /></a><figcaption>{es ? "Diagrama de arquitectura, no captura de resultados. Selecciona para ampliar." : "Architecture diagram, not a result screenshot. Select to enlarge."}</figcaption></figure>}
+   {section.paragraphs?.map(paragraph => <p>{paragraph}</p>)}
+   {section.rows && <dl>{section.rows.map(([label, value]) => <div class="fact"><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+   {section.code && <figure><figcaption>{section.codeLabel}</figcaption><pre tabindex="0"><code>{section.code}</code></pre></figure>}
+   {cli.filter(item => item.section === section.id).map(item => <figure class="terminal"><figcaption>{item.id} · {item[lang]}</figcaption><pre tabindex="0"><samp>{item.text}</samp></pre><p class="source-note">{es ? "Extracto de la salida histórica que conservé durante el laboratorio; no es una captura ni una ejecución nueva. IP privadas y solicitudes de contraseña omitidas cuando aparecen." : "Excerpt of the historical output I preserved during the lab; not a screenshot or a new run. Private IPs and password prompts omitted where present."}</p></figure>)}
+  </section>)}
+  <section id="evidence"><h2>{es ? 'Evidencias y procedencia' : 'Evidence and provenance'}</h2>
+   <p>{es ? 'Diez capturas seleccionadas de 82 archivos recibidos. Se han recortado bordes y ocultado identificadores mediante bloques opacos, sin modificar los resultados. Los extractos CLI se presentan junto a su explicación.' : 'Ten screenshots selected from 82 received files. Borders were cropped and identifiers covered with opaque blocks, without changing results. CLI excerpts appear alongside their explanation.'}</p>
+   <div class="evidence-grid">{evidence.map(item => <figure><a href={'/labs/005/'+item.file} target="_blank" rel="noopener noreferrer"><img src={'/labs/005/'+item.file} width={item.width} height={item.height} alt={item[lang]} loading="lazy" decoding="async"/></a><figcaption><strong>{item.id}</strong> · {item[lang]}</figcaption><a class="evidence-open" href={'/labs/005/'+item.file}>{es ? 'Abrir captura publicada' : 'Open publication screenshot'}</a></figure>)}</div>
+  </section>
+  <section id="references"><h2>{es ? 'Referencias oficiales' : 'Official References'}</h2>
+   <p>{es ? 'Documentación técnica consultada el 28/11/2026. Estas referencias explican las tecnologías; no prueban los resultados particulares de la VM.' : 'Technical documentation consulted on 28 November 2026. These references explain the technologies; they do not prove this VM’s individual results.'}</p>
+   <ul>{references.map(([title, href]) => <li><a href={href}>{title}</a></li>)}</ul>
+  </section>
+ </div>
+</LabLayout>
+<style>
+ .fact{padding:16px 0;border-bottom:1px solid var(--border)}dt{font-weight:600}dd{margin:8px 0 0;color:var(--muted);overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}figcaption{line-height:1.6}
+.architecture img{background:#080e1c}.evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}.evidence-grid figure{margin:12px 0;padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:12px}.evidence-grid img{height:235px;object-fit:contain;background:#101b2d}.terminal{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#091326}.terminal figcaption{padding:16px 20px;margin:0;color:var(--accent);font-weight:600}.terminal pre{margin:0;padding:20px;white-space:pre;overflow:auto;font-size:.82rem}.source-note{padding:0 20px 16px;font-size:.85rem}@media(max-width:700px){.evidence-grid{grid-template-columns:1fr}.evidence-grid img{height:auto;max-height:420px}.terminal pre{font-size:.75rem}}
+</style>
