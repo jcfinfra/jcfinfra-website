@@ -1,0 +1,115 @@
+---
+import LabLayout from '../layouts/LabLayout.astro';
+import spanish from '../data/incidentLab-es.json';
+import english from '../data/incidentLab-en.json';
+import assets from '../data/incidentEvidence.json';
+
+interface Props { lang: 'en' | 'es' }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const copy = es ? spanish : english;
+const diagram = (type: 'architecture' | 'resilience', alt: string) => ({
+  ...assets[`${type}-${lang}`], es: alt, en: alt
+});
+const sections = [
+  {
+    id: 'architecture', title: es ? 'Arquitectura' : 'Architecture',
+    text: copy.architecture, rows: copy.environment,
+    images: [diagram('architecture', es ? 'Túnel SSH desde Windows a la aplicación en Debian, conexión interna a PostgreSQL y volumen persistente.' : 'SSH tunnel from Windows to the app on Debian, internal PostgreSQL connection and persistent volume.')]
+  },
+  {
+    id: 'deployment', title: es ? 'Despliegue' : 'Deployment',
+    steps: copy.implementation,
+    note: es ? 'El apagado temporal de PostgreSQL que aparece en E02 corresponde a la inicialización de la base de datos. La prueba de fallo comienza en E06.' : 'The temporary PostgreSQL shutdown in E02 occurred during database initialization. The outage test starts at E06.', code: 'sudo docker compose up -d --build\nsudo docker compose ps',
+    images: [assets.e01, assets.e02]
+  },
+  {
+    id: 'api', title: es ? 'Registro de incidencias' : 'Incident tracking',
+    text: es ? 'Los tres registros son ficticios. En la primera incidencia, «Estado: Open» forma parte de la descripción por un error de ingreso. La columna Status muestra el estado vigente, In Progress.' : 'All three records are fictional. In the first incident, “Estado: Open” was accidentally typed into the description. The Status column shows the current value, In Progress.',
+    rows: copy.api, images: [assets.e03]
+  },
+  {
+    id: 'validation', title: es ? 'Persistencia y acceso' : 'Persistence and access',
+    text: es ? 'Recreé ambos contenedores con --force-recreate sin borrar el volumen. Probé la conectividad TCP desde una sola estación Windows con el túnel activo.' : 'I recreated both containers with --force-recreate while retaining the volume. I ran TCP tests from one Windows workstation with the tunnel open.',
+    rows: copy.results, images: [assets.e04, assets.e05]
+  },
+  {
+    id: 'failure', title: es ? 'Primer fallo' : 'Initial failure',
+    text: copy.failure[0], images: [assets.e06]
+  },
+  {
+    id: 'fix', title: es ? 'Servicio degradado' : 'Degraded service',
+    text: copy.failure[1],
+    code: `pool.on('error', (err) => {
+  console.error('Database pool error:', err.code || err.name);
+});
+
+app.listen(port, '0.0.0.0', () => {
+  console.log('JCF Incident Tracker listening on port', port);
+});
+
+initializeDatabase();`,
+    note: es ? 'En la segunda parada, la aplicación registró el código de cierre administrativo (57P01). Node.js siguió activo. La interfaz mostró un aviso y /health respondió HTTP 503. Las consultas y escrituras quedaron indisponibles.' : 'The second stop produced SQLSTATE 57P01 (administrative shutdown). Node.js stayed up. The UI displayed a warning and /health returned HTTP 503. Reads and writes were unavailable.',
+    images: [assets.e07]
+  },
+  {
+    id: 'recovery', title: es ? 'Recuperación' : 'Recovery',
+    text: es ? 'Inicié db manualmente y verifiqué que /health volvía a responder con HTTP 200. El ID y StartedAt de app se mantuvieron iguales y RestartCount permaneció en cero. Los 25 segundos de espera fueron un intervalo de observación. No se midió el RTO.' : 'I started db manually and verified that /health returned HTTP 200 again. The app container kept its ID and StartedAt value, and RestartCount stayed at zero. The 25-second wait was an observation interval. RTO was not measured.',
+    code: 'sudo docker compose start db\nsudo docker compose ps\ncurl -i http://127.0.0.1:3000/health',
+    images: [assets.e08, diagram('resilience', es ? 'Del bucle de reinicios a la respuesta HTTP 503 y la recuperación manual de la base de datos.' : 'From a restart loop to HTTP 503 and manual database recovery.')]
+  }
+];
+---
+<LabLayout lang={lang} slug="006-jcf-incident-tracker" title={`LAB-006 · ${copy.title}`} description={copy.summary}>
+  <div class="hero"><div class="wrap">
+    <p class="eyebrow">Docker / LAB-006 · JCF Incident Tracker</p>
+    <h1>{copy.title}</h1><p class="lead">{copy.summary}</p>
+    <span class="badge">2/2 healthy</span> <span class="badge">{es ? '3/3 registros conservados' : '3/3 records retained'}</span> <span class="badge">HTTP 503 → 200</span>
+  </div></div>
+  <div class="wrap content">
+    <p class="notice">{es ? '29–30 de diciembre de 2026 · Simulé un servicio interno de incidencias TI. Cuando detuve PostgreSQL por primera vez, la aplicación entró en un bucle de reinicios. Tras corregir el manejo de errores, repetí la prueba y recuperé el servicio sin reiniciar Node.js.' : 'December 29–30, 2026 · I simulated an internal IT incident service. When I first stopped PostgreSQL, the app entered a restart loop. After fixing error handling, I repeated the test and restored service without restarting Node.js.'}</p>
+    <nav class="toc" aria-label={es ? 'Contenido del laboratorio' : 'Lab contents'}>
+      {sections.map(s => <a href={'#'+s.id}>{s.title}</a>)}
+      <a href="#limits">{es ? 'Límites' : 'Limits'}</a>
+      <a href="#references">{es ? 'Referencias' : 'References'}</a>
+    </nav>
+    {sections.map(s => <section id={s.id}>
+      <h2>{s.title}</h2>
+      {s.text && <p>{s.text}</p>}
+      {s.steps && <ol>{s.steps.map(step => <li>{step}</li>)}</ol>}
+      {s.rows && <dl>{s.rows.map(([key,value]) => <div><dt>{key}</dt><dd>{value}</dd></div>)}</dl>}
+      {s.id === 'fix' && <p>{es ? 'Fragmentos reconstruidos de app.js' : 'Reconstructed app.js excerpts'}</p>}
+      {s.code && <pre><code>{s.code}</code></pre>}
+      {s.note && <p>{s.note}</p>}
+      {s.images.map(item => {
+        const url = '/labs/006/'+item.file;
+        const label = item.file.startsWith('e') ? item.file.slice(0,3).toUpperCase() : es ? 'Diagrama' : 'Diagram';
+        return <figure>
+          <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} width={item.width} height={item.height} loading="lazy" decoding="async" alt={item[lang]} /></a>
+          <figcaption><strong>{label}</strong> · {item[lang]}</figcaption>
+          <a class="evidence-open" href={url}>{es ? 'Ampliar imagen' : 'Open full image'} · {label}</a>
+        </figure>
+      })}
+    </section>)}
+    <section id="limits">
+      <h2>{es ? 'Seguridad y límites' : 'Security and limits'}</h2>
+      <ul>{copy.limits.map(line => <li>{line}</li>)}</ul>
+      <h3>{es ? 'Procedencia' : 'Provenance'}</h3>
+      <p>{es ? 'Las ocho evidencias son recortes de capturas originales con datos privados ocultos. E04 y E07 combinan dos extractos cada una. El borde izquierdo de E08 corta algunos caracteres. Los diagramas ilustran el diseño y las pruebas.' : 'The eight exhibits are cropped screenshots with private details masked. E04 and E07 each combine two excerpts. Some characters are clipped at the left edge of E08. The diagrams illustrate the design and tests.'}</p>
+      <p>{es ? 'Los fragmentos de app.js proceden de una reconstrucción. El código reconstruido pasó una revisión de sintaxis y no se volvió a desplegar. Las etiquetas de imagen son mutables y falta el package-lock.json original, por lo que no se garantiza una compilación idéntica.' : 'The app.js excerpts come from a reconstruction. The reconstructed code passed syntax checks and was not redeployed. Image tags are mutable and the original package-lock.json is missing, so an identical build cannot be guaranteed.'}</p>
+      <h3>{es ? 'Aprendizaje' : 'Lessons learned'}</h3><p>{copy.lessons}</p>
+    </section>
+    <section id="references"><h2>{es ? 'Referencias oficiales' : 'Official references'}</h2>
+      <ul>{copy.references.map(([label,url]) => <li><a href={url}>{label}</a></li>)}</ul>
+    </section>
+  </div>
+</LabLayout>
+<style>
+  .content,h1{overflow-wrap:anywhere}
+  dl div{padding:14px 0;border-bottom:1px solid var(--border)}
+  dt{font-weight:600}dd{margin:6px 0 0;color:var(--muted)}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
+  figure{max-width:fit-content}
+  #architecture figure{max-width:640px}
+  li{margin-block:10px}
+</style>

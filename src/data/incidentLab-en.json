@@ -1,0 +1,114 @@
+{
+  "title": "Containerized IT Incident Management with Docker Compose and Application Resilience",
+  "summary": "I deployed JCF Incident Tracker with Docker Compose to test whether incident records persisted and how the application recovered after I stopped PostgreSQL.",
+  "architecture": "I configured SSH local forwarding from Windows to the Debian VM. I published the app only on the VM’s loopback address, 127.0.0.1:3000. On the backend bridge, the app resolves db and connects to PostgreSQL over TCP port 5432. I left that port unpublished on the host and stored data in the postgres_data volume. I did not set internal: true or verify egress isolation.",
+  "environment": [
+    [
+      "VM 103",
+      "Debian 13.7 netinstall, 2 vCPU (host), 3072 MiB, 40 GiB LVM-thin disk, VirtIO, vmbr0"
+    ],
+    [
+      "Debian",
+      "Trixie; kernel 6.12.122+deb13-amd64"
+    ],
+    [
+      "Engine / orchestration",
+      "Docker Engine 29.10.2; Compose v5.8.1"
+    ],
+    [
+      "Runtime and database",
+      "node:24-alpine, postgres:17-alpine (observed tags, patch versions unverified)"
+    ],
+    [
+      "Dependencies",
+      "Express ^5.1.0, pg ^8.16.0 (manifest ranges)"
+    ]
+  ],
+  "implementation": [
+    "I provisioned a separate VM on Proxmox VE with headless Debian, SSH, sudo and the QEMU guest agent. I installed Docker from its official repository and tested it with hello-world.",
+    "I implemented the web UI and REST API with input validation and parameterized SQL. I generated the lockfile in a container and configured the Dockerfile to install dependencies with npm ci and run the application as the node user.",
+    "I defined the app and db services, backend network, persistent volume, health checks and unless-stopped restart policy in Compose."
+  ],
+  "api": [
+    [
+      "GET /",
+      "Web UI"
+    ],
+    [
+      "GET /health",
+      "SELECT 1 connectivity check: HTTP 200 or 503"
+    ],
+    [
+      "GET /api/incidents",
+      "List records"
+    ],
+    [
+      "POST /api/incidents",
+      "Create a record, Open by default"
+    ],
+    [
+      "PATCH /api/incidents/:id",
+      "Update status"
+    ]
+  ],
+  "results": [
+    [
+      "Records",
+      "1: High CPU utilization — In Progress; 2: MPLS connectivity degradation — Open; 3: VMware datastore capacity alert — Resolved"
+    ],
+    [
+      "Recreation",
+      "Different app and db IDs; same volume name; 3 rows and statuses retained"
+    ],
+    [
+      "Network",
+      "From ThinkPad: VM:3000 False; VM:5432 False; localhost:3000 True via tunnel"
+    ]
+  ],
+  "failure": [
+    "When I stopped PostgreSQL, Node.js also exited. I observed ENOTFOUND on subsequent startup attempts while db was unavailable. I found that HTTP startup depended on table creation and the pool lacked an asynchronous error handler. An unhandled idle connection error could explain the initial exit, but I could not confirm it without a full stack trace.",
+    "I started PostgreSQL manually and the restart policy brought the app back. I then added a pool error handler, decoupled HTTP startup from SQL initialization and configured five-second retries for failed initialization. I rebuilt only app with --no-deps."
+  ],
+  "limits": [
+    "Private SSH forwarding; no published database port; Docker commands run with sudo without granting docker group membership. Docker configures packet filtering/NAT; a comprehensive firewall audit was not performed.",
+    "Non-root app, cap_drop ALL, no-new-privileges, parameterized SQL, request size and field validation. The database uses the official image's initial privileged role rather than a separate least-privilege application role.",
+    "Local .env with mode 600 and random password, excluded from Git and build context; Docker administrators can inspect environment variables. No secret manager. Real credentials and LAN IPs are excluded.",
+    "No app authentication, application-level TLS, HA, replication, database backup/restore, load testing or comprehensive firewall testing. An unhealthy state alone does not restart a container.",
+    "/health checks database connectivity, not schema availability or every operation. Compose still waits for db health during initial deployment. Database operations remain unavailable during the outage; PostgreSQL was started manually."
+  ],
+  "lessons": "Recreating the containers showed me that the volume retained the data. Stopping PostgreSQL demonstrated that a running process can still be unable to serve requests. In a future Kubernetes lab I would use separate liveness and readiness probes and a PVC for storage. I did not install Kubernetes in this lab.",
+  "references": [
+    [
+      "Install Docker Engine on Debian",
+      "https://docs.docker.com/engine/install/debian/"
+    ],
+    [
+      "Port publishing",
+      "https://docs.docker.com/engine/network/port-publishing/"
+    ],
+    [
+      "Compose startup order",
+      "https://docs.docker.com/compose/how-tos/startup-order/"
+    ],
+    [
+      "Packet filtering and firewalls",
+      "https://docs.docker.com/engine/network/packet-filtering-firewalls/"
+    ],
+    [
+      "Docker privileges",
+      "https://docs.docker.com/engine/install/linux-postinstall/"
+    ],
+    [
+      "node-postgres Pool",
+      "https://node-postgres.com/apis/pool"
+    ],
+    [
+      "PostgreSQL 17 error codes",
+      "https://www.postgresql.org/docs/17/errcodes-appendix.html"
+    ],
+    [
+      "Kubernetes probes",
+      "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+    ]
+  ]
+}
