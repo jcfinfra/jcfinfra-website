@@ -1,0 +1,78 @@
+{
+  "architecture-en": {
+    "file": "architecture-en.png",
+    "width": 1800,
+    "height": 1500
+  },
+  "architecture-es": {
+    "file": "architecture-es.png",
+    "width": 1800,
+    "height": 1500
+  },
+  "resilience-en": {
+    "file": "resilience-en.png",
+    "width": 1800,
+    "height": 1450
+  },
+  "resilience-es": {
+    "file": "resilience-es.png",
+    "width": 1800,
+    "height": 1450
+  },
+  "e01": {
+    "file": "e01-docker-validation.png",
+    "width": 714,
+    "height": 245,
+    "es": "Docker 29.10.2, Compose 5.8.1, active y Hello from Docker",
+    "en": "Docker and Compose versions, active daemon, hello-world output"
+  },
+  "e02": {
+    "file": "e02-compose-deployment.png",
+    "width": 954,
+    "height": 434,
+    "es": "Volumen creado, dos servicios healthy, publicación loopback y logs de arranque",
+    "en": "Volume creation, two healthy services, loopback port mapping and startup logs"
+  },
+  "e03": {
+    "file": "e03-application.png",
+    "width": 1053,
+    "height": 946,
+    "es": "Interfaz web saludable y tres registros ficticios con estados",
+    "en": "Healthy web interface with three fictional incidents and statuses"
+  },
+  "e04": {
+    "file": "e04-persistence.png",
+    "width": 1060,
+    "height": 536,
+    "es": "Composición antes/después: IDs distintos, volumen y tres filas conservados",
+    "en": "Before/after excerpts showing changed IDs, same volume and three retained rows"
+  },
+  "e05": {
+    "file": "e05-network-isolation.png",
+    "width": 928,
+    "height": 210,
+    "es": "Pruebas TCP a IP privada ocultada: 3000 False, 5432 False, localhost:3000 True",
+    "en": "TCP tests to redacted private VM address: 3000 False, 5432 False, localhost 3000 True"
+  },
+  "e06": {
+    "file": "e06-initial-failure.png",
+    "width": 1056,
+    "height": 120,
+    "es": "PostgreSQL detenido, app reiniciando, curl no conecta",
+    "en": "PostgreSQL stopped, app restarting, curl connection failed"
+  },
+  "e07": {
+    "file": "e07-degraded-service.png",
+    "width": 1063,
+    "height": 1027,
+    "es": "Composición terminal/navegador: HTTP 503, app unhealthy, error 57P01 e interfaz disponible",
+    "en": "Terminal/browser excerpts: HTTP 503, unhealthy app, SQLSTATE 57P01, UI remains available"
+  },
+  "e08": {
+    "file": "e08-recovery.png",
+    "width": 1067,
+    "height": 393,
+    "es": "ID, StartedAt y Restarts=0 iguales antes/después; 2 healthy, HTTP 200, 3 filas",
+    "en": "Identical app ID, StartedAt and Restarts=0 before/after; both healthy, HTTP 200, 3 rows"
+  }
+}

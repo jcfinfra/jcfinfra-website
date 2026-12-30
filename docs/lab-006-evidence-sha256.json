@@ -1,0 +1,14 @@
+{
+  "labs/006/architecture-en.png": "775f95913255ee142d57c693f5a0d5b9fb92d5852dbff7379be3838930afd4b5",
+  "labs/006/architecture-es.png": "36a44b7b17f035b0e0e288b3dfc49d32a298ad68c5808214178454554de361a8",
+  "labs/006/resilience-en.png": "7bdbbe6a61b598a60dc33f9e0f8b57b396a6e0e4d596b21b9f1019892243e49e",
+  "labs/006/resilience-es.png": "188e96383ef091f3c481a860820325a14ead43b4185cffc74a8b31018f8d8768",
+  "labs/006/e01-docker-validation.png": "17b78050fb42fe3ae97f909519b3e3684545e7198c778569db06881d091065e7",
+  "labs/006/e02-compose-deployment.png": "b79855276c2d68d8fbd1b09b3c8a21fefdb4a57117c2602ccdfb3c3a4470bf46",
+  "labs/006/e03-application.png": "3a045034b1cec7abeabb31904c5f6dde5ba80df475871cadfb05032000eb2d7d",
+  "labs/006/e04-persistence.png": "3e84f24164e0df48cae11dd7fc33e6ad584663022b1db0bfd49ee93f97074bcc",
+  "labs/006/e05-network-isolation.png": "37519d907fdfe18918ae222c8f59ed34921c57b1c9daa95746b4b10922c75cf4",
+  "labs/006/e06-initial-failure.png": "95814b8391286309e91da9c6671ab4b7fad5d893d95b76f94ea7c8bc04405b2f",
+  "labs/006/e07-degraded-service.png": "ced509b48690c60cd29329c60d3c73a9e37e74ab9fa364f69281b431c2258766",
+  "labs/006/e08-recovery.png": "dea8a83f0c7a31e95117a0abfc09329aca6d5ab5fce6e0c0c22412a834a30f5b"
+}
