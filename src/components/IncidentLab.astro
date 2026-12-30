@@ -30,7 +30,7 @@ const sections = [
   },
   {
     id: 'validation', title: es ? 'Persistencia y acceso' : 'Persistence and access',
-    text: es ? 'Se recrearon ambos contenedores con --force-recreate sin borrar el volumen. La prueba TCP se hizo desde una sola estación Windows con el túnel activo.' : 'Both containers were recreated with --force-recreate while retaining the volume. TCP tests ran from one Windows workstation with the tunnel open.',
+    text: es ? 'Recreé ambos contenedores con --force-recreate sin borrar el volumen. Probé la conectividad TCP desde una sola estación Windows con el túnel activo.' : 'I recreated both containers with --force-recreate while retaining the volume. I ran TCP tests from one Windows workstation with the tunnel open.',
     rows: copy.results, images: [assets.e04, assets.e05]
   },
   {
@@ -54,7 +54,7 @@ initializeDatabase();`,
   },
   {
     id: 'recovery', title: es ? 'Recuperación' : 'Recovery',
-    text: es ? 'Tras iniciar db manualmente, /health volvió a HTTP 200. El ID y StartedAt de app se mantuvieron iguales y RestartCount permaneció en cero. Los 25 segundos de espera fueron un intervalo de observación. No se midió el RTO.' : 'After db was started manually, /health returned HTTP 200. The app container kept its ID and StartedAt value, and RestartCount stayed at zero. The 25-second wait was an observation interval. RTO was not measured.',
+    text: es ? 'Inicié db manualmente y verifiqué que /health volvía a responder con HTTP 200. El ID y StartedAt de app se mantuvieron iguales y RestartCount permaneció en cero. Los 25 segundos de espera fueron un intervalo de observación. No se midió el RTO.' : 'I started db manually and verified that /health returned HTTP 200 again. The app container kept its ID and StartedAt value, and RestartCount stayed at zero. The 25-second wait was an observation interval. RTO was not measured.',
     code: 'sudo docker compose start db\nsudo docker compose ps\ncurl -i http://127.0.0.1:3000/health',
     images: [assets.e08, diagram('resilience', es ? 'Del bucle de reinicios a la respuesta HTTP 503 y la recuperación manual de la base de datos.' : 'From a restart loop to HTTP 503 and manual database recovery.')]
   }
@@ -67,7 +67,7 @@ initializeDatabase();`,
     <span class="badge">2/2 healthy</span> <span class="badge">{es ? '3/3 registros conservados' : '3/3 records retained'}</span> <span class="badge">HTTP 503 → 200</span>
   </div></div>
   <div class="wrap content">
-    <p class="notice">{es ? '29–30 de diciembre de 2026 · Al detener PostgreSQL por primera vez, la aplicación entró en un bucle de reinicios. Tras la corrección, pudo informar del fallo y volver a operar sin reiniciarse cuando se inició la base de datos manualmente.' : 'December 29–30, 2026 · Stopping PostgreSQL initially sent the app into a restart loop. After the fix, it could report the outage and resume operations without restarting once the database was started manually.'}</p>
+    <p class="notice">{es ? '29–30 de diciembre de 2026 · Simulé un servicio interno de incidencias TI. Cuando detuve PostgreSQL por primera vez, la aplicación entró en un bucle de reinicios. Tras corregir el manejo de errores, repetí la prueba y recuperé el servicio sin reiniciar Node.js.' : 'December 29–30, 2026 · I simulated an internal IT incident service. When I first stopped PostgreSQL, the app entered a restart loop. After fixing error handling, I repeated the test and restored service without restarting Node.js.'}</p>
     <nav class="toc" aria-label={es ? 'Contenido del laboratorio' : 'Lab contents'}>
       {sections.map(s => <a href={'#'+s.id}>{s.title}</a>)}
       <a href="#limits">{es ? 'Límites' : 'Limits'}</a>
@@ -96,7 +96,7 @@ initializeDatabase();`,
       <ul>{copy.limits.map(line => <li>{line}</li>)}</ul>
       <h3>{es ? 'Procedencia' : 'Provenance'}</h3>
       <p>{es ? 'Las ocho evidencias son recortes de capturas originales con datos privados ocultos. E04 y E07 combinan dos extractos cada una. El borde izquierdo de E08 corta algunos caracteres. Los diagramas ilustran el diseño y las pruebas.' : 'The eight exhibits are cropped screenshots with private details masked. E04 and E07 each combine two excerpts. Some characters are clipped at the left edge of E08. The diagrams illustrate the design and tests.'}</p>
-      <p>{es ? 'La aplicación se desarrolló con asistencia de IA. El código reconstruido pasó una revisión de sintaxis y no se volvió a desplegar. Las etiquetas de imagen son mutables y falta el package-lock.json original, por lo que no se garantiza una compilación idéntica.' : 'The application was developed with AI assistance. The reconstructed code passed syntax checks and was not redeployed. Image tags are mutable and the original package-lock.json is missing, so an identical build cannot be guaranteed.'}</p>
+      <p>{es ? 'Los fragmentos de app.js proceden de una reconstrucción. El código reconstruido pasó una revisión de sintaxis y no se volvió a desplegar. Las etiquetas de imagen son mutables y falta el package-lock.json original, por lo que no se garantiza una compilación idéntica.' : 'The app.js excerpts come from a reconstruction. The reconstructed code passed syntax checks and was not redeployed. Image tags are mutable and the original package-lock.json is missing, so an identical build cannot be guaranteed.'}</p>
       <h3>{es ? 'Aprendizaje' : 'Lessons learned'}</h3><p>{copy.lessons}</p>
     </section>
     <section id="references"><h2>{es ? 'Referencias oficiales' : 'Official references'}</h2>

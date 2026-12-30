@@ -1,7 +1,7 @@
 {
   "title": "Gestión de incidencias TI con Docker Compose y resiliencia de aplicaciones",
-  "summary": "JCF Incident Tracker simula una aplicación interna de incidencias TI. Se probó la persistencia de datos y la recuperación tras una caída de PostgreSQL.",
-  "architecture": "Windows accede mediante un túnel SSH local a la VM. Docker publica únicamente 127.0.0.1:3000 del host hacia 3000/tcp del contenedor app. PostgreSQL escucha en 5432/tcp en una red bridge dedicada; no se publica ese puerto en el host. La aplicación usa el nombre DNS de servicio db. Los datos se guardan en el volumen nombrado postgres_data. La red bridge no es una red internal:true; no se demostró bloqueo de salida.",
+  "summary": "Desplegué JCF Incident Tracker con Docker Compose para probar la persistencia de incidencias y la recuperación de la aplicación tras detener PostgreSQL.",
+  "architecture": "Configuré un túnel SSH desde Windows hasta la VM Debian. Publiqué la aplicación solo en 127.0.0.1:3000 de la VM. Dentro de la red bridge backend, la aplicación resuelve el nombre db y conecta con PostgreSQL por TCP 5432. Dejé ese puerto sin publicar en el host y guardé los datos en el volumen postgres_data. No configuré internal: true ni comprobé el bloqueo del tráfico saliente.",
   "environment": [
     [
       "VM 103",
@@ -25,9 +25,9 @@
     ]
   ],
   "implementation": [
-    "Se preparó una VM independiente en Proxmox VE con Debian sin escritorio, SSH, sudo y QEMU Guest Agent. Se instaló Docker desde su repositorio oficial y se ejecutó hello-world.",
-    "La interfaz web y la API REST usan validación de entradas y SQL parametrizado. Se generó el lockfile en un contenedor. El Dockerfile instala las dependencias con npm ci y ejecuta la aplicación como usuario node.",
-    "Compose define los servicios app y db, la red backend, el volumen persistente, los controles de salud y la política de reinicio unless-stopped."
+    "Preparé una VM independiente en Proxmox VE con Debian sin escritorio, SSH, sudo y QEMU Guest Agent. Instalé Docker desde su repositorio oficial y comprobé el motor con hello-world.",
+    "Implementé la interfaz web y la API REST con validación de entradas y consultas SQL parametrizadas. Generé el lockfile en un contenedor y configuré el Dockerfile para instalar las dependencias con npm ci y ejecutar la aplicación como usuario node.",
+    "Definí en Compose los servicios app y db, la red backend, el volumen persistente, los controles de salud y la política de reinicio unless-stopped."
   ],
   "api": [
     [
@@ -66,8 +66,8 @@
     ]
   ],
   "failure": [
-    "La primera detención de PostgreSQL hizo caer también Node.js. Los logs reportados incluían ENOTFOUND al intentar volver a arrancar cuando db no estaba disponible. El código original carecía de un listener de errores del pool y arrancaba HTTP después de crear la tabla. Un error de conexión inactiva no gestionado es una causa probable de la salida inicial, no una causa confirmada por stack trace completo.",
-    "Al iniciar PostgreSQL manualmente, la política de reinicio permitió recuperar la aplicación. La corrección añadió un manejador de errores del pool y separó el arranque HTTP de la inicialización SQL. Si esta última falla, se reintenta cada cinco segundos. Solo se reconstruyó app con --no-deps."
+    "Cuando detuve PostgreSQL, Node.js también terminó. En los intentos de arranque posteriores observé ENOTFOUND mientras db seguía fuera de servicio. Al revisar el código, encontré que el servidor HTTP esperaba a que se creara la tabla y que el pool no gestionaba errores asíncronos. Un error en una conexión inactiva pudo causar la primera salida. Sin una traza completa, no pude confirmar esa hipótesis.",
+    "Inicié PostgreSQL manualmente y la política de reinicio recuperó la aplicación. Después añadí un manejador de errores al pool, separé el arranque HTTP de la inicialización SQL y configuré reintentos cada cinco segundos si falla la inicialización. Reconstruí solo app con --no-deps."
   ],
   "limits": [
     "Acceso privado por SSH; puerto de BD sin publicar; usuario Docker no agregado al grupo docker; uso de sudo. Docker administra reglas de filtrado/NAT; no se auditó el firewall completo.",
@@ -76,7 +76,7 @@
     "No hay autenticación de aplicación, TLS propio, HA, replicación, backup/restauración de BD, métricas de carga ni prueba exhaustiva de firewall. Los healthchecks no reinician automáticamente contenedores unhealthy.",
     "El endpoint /health verifica conectividad, no esquema ni todas las operaciones. Compose sigue esperando db healthy en el primer despliegue. Las operaciones de BD no funcionan durante la caída; iniciar PostgreSQL fue manual."
   ],
-  "lessons": "La separación del ciclo de vida de datos y contenedores y la distinción entre proceso vivo y servicio listo son aprendizajes transferibles a Kubernetes. En LAB-013 se propondrá Deployment, Service, Secret, ConfigMap, PVC y probes independientes. No se instaló Kubernetes en este laboratorio.",
+  "lessons": "Al recrear los contenedores comprobé que los datos persistían en el volumen. Al detener PostgreSQL confirmé que un proceso activo puede dejar de atender operaciones. En un futuro laboratorio de Kubernetes aplicaría esta distinción con sondas de vida y disponibilidad independientes y un PVC para los datos. No instalé Kubernetes en esta prueba.",
   "references": [
     [
       "Docker Engine en Debian",
